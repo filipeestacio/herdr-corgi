@@ -10,6 +10,57 @@
 
 <p align="center"><sub>✓&nbsp;Free,&nbsp;MIT&nbsp;licensed &nbsp; ✓&nbsp;Runs&nbsp;locally &nbsp; ✓&nbsp;herdr-app&nbsp;0.1.16+</sub></p>
 
+## This fork
+
+This fork of [saefty/herdr-corgi](https://github.com/saefty/herdr-corgi) takes its `pr-review` mod from
+[filipeestacio/herdr-corgi-pr-review](https://github.com/filipeestacio/herdr-corgi-pr-review) instead of upstream.
+That mod adds two things upstream does not have yet:
+
+- **GitLab next to GitHub.** List and review merge requests, read their line comments and threads, check out their
+  head, read pipelines and conflicts, and post a review as one discussion per comment plus a summary note.
+- **Your own AI CLI instead of Claude Code alone.** Set `harness.command`, `harness.modelList` (each model may carry
+  a price) and `harness.timeout`.
+
+Everything else is upstream Corgi, unchanged. The other mods still update from upstream.
+
+### Install
+
+You need `git`, `python3` and Herdr (`herdr-app` 0.1.16 or later).
+
+```sh
+git clone https://github.com/filipeestacio/herdr-corgi
+cd herdr-corgi
+./corgi.py enable --all
+```
+
+Then do these on each machine:
+
+1. Sign in to the host CLIs you review with: `glab auth login` for GitLab, `gh auth login` for GitHub. The Setup pane
+   (PRs ▾ → Setup) names any program that is missing.
+2. Point the review at your AI CLI in `~/.config/herdr-app/pr-review.config.json`:
+
+   ```json
+   {
+     "harness": {
+       "command": ["your-cli", "run", "--model", "{model}"],
+       "modelList": [{ "id": "your-model", "price": [1, 2] }]
+     }
+   }
+   ```
+
+   The command receives `{model}` and `{prompt}`. Claude Code still works with no harness. Details in
+   [PROVIDERS.md](mods/pr-review/PROVIDERS.md).
+3. If your clones do not live under `~/code`, set `"cloneRoot": ["~/code", "~/your/checkouts"]`. The first folder
+   receives a new clone; every folder is searched.
+
+Try a post with `"dryRun": true` first: the payload is written to `pr-data/review-dry-run.json` and nothing is sent.
+
+### Updates
+
+`./corgi.py update` follows this fork for `pr-review`, so a new tag of
+[filipeestacio/herdr-corgi-pr-review](https://github.com/filipeestacio/herdr-corgi-pr-review) is offered after Corgi's
+three-day release wait. Every other mod updates from upstream.
+
 ## How a review goes
 
 1. **Check the shape.** A map of the components the change touches, before and after. A dependency that runs the
