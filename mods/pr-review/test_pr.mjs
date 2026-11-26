@@ -433,6 +433,12 @@ console.log("ok");
   assert.deepEqual(parsePrRef("acme/bookshelf#12"), { repo: "acme/bookshelf", number: 12, url: "https://github.com/acme/bookshelf/pull/12" });
   assert.equal(parsePrRef(" https://github.com/o/r.js/pull/7/files ")?.url, "https://github.com/o/r.js/pull/7"); // a tab of the PR page
   assert.equal(parsePrRef("https://github.com/o/r.js/pull/7").repo, "o/r.js");
+  // A merge request link, on any host, names its project (nested groups kept) and its own address.
+  assert.deepEqual(parsePrRef("https://gitlab.com/group/sub/project/-/merge_requests/1508"),
+    { repo: "group/sub/project", number: 1508, url: "https://gitlab.com/group/sub/project/-/merge_requests/1508" });
+  assert.equal(parsePrRef("https://gitlab.com/group/sub/project/-/merge_requests/7/diffs")?.url, "https://gitlab.com/group/sub/project/-/merge_requests/7");
+  assert.equal(parsePrRef("https://git.example.com/g/p/-/merge_requests/9")?.repo, "g/p"); // a self-hosted instance
+  assert.equal(parsePrRef("https://example.com/x"), null);
   assert.equal(parsePrRef("o/r/pull/7#issuecomment-1").number, 7);
   assert.equal(parsePrRef("nope"), null);
   const t = ghTarget({ number: 5, title: "x", url: "https://github.com/o/r/pull/5", author: { login: "kim" }, isDraft: true, headRefOid: "abc", reviewDecision: "" }, { context: "blue", source: "repo" });
@@ -650,9 +656,9 @@ console.log("ok");
     [{ key: "k", path: "a.py", line: 9, old: false, severity: "low", reason: "T9" }]);
   const st = { a4: "dismissed" }, x = funnel(m.findings, (f) => st[f.id] ?? "open");
   assert.deepEqual(x, { by: [["analysis", 4], ["claude", 1], ["security", 1], ["ai", 1]], reported: 7, merged: 4, unresolved: 3, security: 1, confirmed: 1 });
-  const names = { analysis: "Analysis", claude: "Claude code review", security: "Security review", ai: "AI suggestion" };
+  const names = { analysis: "Analysis", claude: "Code review", security: "Security review", ai: "AI suggestion" };
   assert.equal(funnelLine(x, (k) => names[k]),
-    "Analysis reported 4, Claude code review 1, Security review 1 and AI suggestion 1, 7 in all. Merged by file and line, that is 4 findings. 3 are unresolved, 1 of them on security, 1 of those confirmed by a run.");
+    "Analysis reported 4, Code review 1, Security review 1 and AI suggestion 1, 7 in all. Merged by file and line, that is 4 findings. 3 are unresolved, 1 of them on security, 1 of those confirmed by a run.");
   assert.equal(funnelLine(funnel([m.findings[2]], () => "open")), "analysis reported 1 and ai 1, 2 in all. Merged by file and line, that is 1 finding. 1 is unresolved, none of them on security.");
   assert.equal(funnelLine(funnel([m.findings[1]], () => "fixed")), "analysis reported 1 and claude 1, 2 in all. Merged by file and line, that is 1 finding. None are unresolved.");
   assert.equal(funnelLine(funnel([], () => "open")), "No findings reported.");

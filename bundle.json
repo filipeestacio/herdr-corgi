@@ -5,9 +5,9 @@
     "sha": "51c88a553a786d126fb4b0a6bd678be795d619d7"
   },
   "pr-review": {
-    "repo": "https://github.com/saefty/herdr-corgi-pr-review",
-    "tag": "v0.14.0",
-    "sha": "f0cabf2e2a9d98daf8077253ab2c2dd113fbd77e"
+    "repo": "https://github.com/filipeestacio/herdr-corgi-pr-review",
+    "tag": "v0.15.0",
+    "sha": "40244b5d8accb963f4105fe089f37e345baff397"
   },
   "chatbar": {
     "repo": "https://github.com/saefty/herdr-corgi-chatbar",
